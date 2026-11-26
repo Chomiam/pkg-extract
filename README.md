@@ -11,11 +11,11 @@ et les **extrait** dans une arborescence prête à l'emploi (ShadPS4, analyse…
 
 ## Installation
 
-Télécharge `PKG_Extract-<version>-x86_64.AppImage` depuis les
+Télécharge `PKG_Extract-x86_64.AppImage` depuis les
 [releases](https://github.com/Chomiam/pkg-extract/releases/latest), puis :
 
 ```bash
-chmod +x PKG_Extract-*-x86_64.AppImage && ./PKG_Extract-*-x86_64.AppImage
+chmod +x PKG_Extract-x86_64.AppImage && ./PKG_Extract-x86_64.AppImage
 ```
 
 ## Utilisation
@@ -50,7 +50,7 @@ Chaque tag `vX.Y.Z` poussé sur GitHub lance `.github/workflows/release.yml`, qu
 
 1. vérifie que le tag correspond à la `version` de `Cargo.toml` ;
 2. lance les tests puis `packaging/build-appimage.sh` ;
-3. publie `PKG_Extract-X.Y.Z-x86_64.AppImage` et son `.zsync` dans la release.
+3. publie `PKG_Extract-x86_64.AppImage` et son `.zsync` dans la release.
 
 Publier une nouvelle version :
 
@@ -63,10 +63,10 @@ Au lancement, l'app interroge (en arrière-plan) la dernière release GitHub et 
 une bannière si une version plus récente existe, avec un lien vers la release.
 La mise à jour reste manuelle : télécharger la nouvelle AppImage, ou utiliser
 [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) grâce aux
-informations zsync embarquées (`appimageupdatetool PKG_Extract-*.AppImage`).
+informations zsync embarquées (`appimageupdatetool PKG_Extract-x86_64.AppImage`).
 `PKGX_NO_UPDATE_CHECK=1` désactive la vérification.
 
-`PKG_Extract-*.AppImage cli scan <dossier>` donne accès à l'outil en ligne de commande.
+`PKG_Extract-x86_64.AppImage cli scan <dossier>` donne accès à l'outil en ligne de commande.
 
 ### Ligne de commande
 

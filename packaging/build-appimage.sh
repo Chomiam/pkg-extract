@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Construit dist/PKG_Extract-<version>-x86_64.AppImage (+ .zsync pour AppImageUpdate).
+# Construit dist/PKG_Extract-x86_64.AppImage (+ .zsync pour AppImageUpdate).
 #
 # Variables :
 #   PKGX_REPO      owner/repo GitHub (vérification de MAJ + infos de mise à jour embarquées)
@@ -7,10 +7,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
 ARCH=x86_64
 APPDIR=target/appimage/AppDir
-OUT="dist/PKG_Extract-${VERSION}-${ARCH}.AppImage"
+OUT="dist/PKG_Extract-${ARCH}.AppImage"
 
 cargo build --release --bin pkg-extract --bin pkg-extract-cli
 
@@ -40,7 +39,7 @@ fi
 UPDATE_ARGS=()
 if [ -n "${PKGX_REPO:-}" ]; then
     # Permet la mise à jour différentielle avec AppImageUpdate / appimageupdatetool.
-    UPDATE_ARGS=(-u "gh-releases-zsync|${PKGX_REPO%%/*}|${PKGX_REPO##*/}|latest|PKG_Extract-*-${ARCH}.AppImage.zsync")
+    UPDATE_ARGS=(-u "gh-releases-zsync|${PKGX_REPO%%/*}|${PKGX_REPO##*/}|latest|PKG_Extract-${ARCH}.AppImage.zsync")
 fi
 
 rm -f "$OUT" "$OUT.zsync"
