@@ -1,0 +1,346 @@
+import { CheckBox } from "std-widgets.slint";
+import { Theme, ItemKind, ItemState } from "theme.slint";
+
+export struct PkgItem {
+    id: int,
+    selected: bool,
+    extractable: bool,
+    kind: ItemKind,
+    name: string,
+    detail: string,
+    version: string,
+    size: string,
+    status: string,
+    state: ItemState,
+    progress: float,
+}
+
+export struct GameGroup {
+    title: string,
+    title-id: string,
+    summary: string,
+    total-size: string,
+    icon: image,
+    has-icon: bool,
+    missing-base: bool,
+    selected: int,
+    selectable: int,
+    items: [PkgItem],
+}
+
+// Icône monochrome recolorée selon le thème.
+export component Icon inherits Image {
+    in property <brush> tint: Theme.fg;
+    width: 18px;
+    height: 18px;
+    colorize: tint;
+}
+
+export component KindBadge inherits Rectangle {
+    in property <ItemKind> kind;
+    width: 46px;
+    height: 22px;
+    border-radius: 6px;
+    background: Theme.kind-color(kind).transparentize(Theme.dark ? 0.78 : 0.86);
+    Text {
+        text: Theme.kind-label(root.kind);
+        color: Theme.kind-color(root.kind);
+        font-size: 0.7rem;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+    }
+}
+
+export component Chip inherits Rectangle {
+    in property <string> text;
+    in property <color> tint: Theme.fg-muted;
+    height: 22px;
+    border-radius: 11px;
+    background: Theme.surface-alt;
+    border-width: 1px;
+    border-color: Theme.border;
+    HorizontalLayout {
+        padding-left: Theme.s2 + 2px;
+        padding-right: Theme.s2 + 2px;
+        Text {
+            text: root.text;
+            color: root.tint;
+            font-size: 0.75rem;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+    }
+}
+
+// Pastille d'état d'un PKG (prêt / en cours avec barre / terminé / erreur).
+component StatusCell inherits Rectangle {
+    in property <PkgItem> item;
+    width: 180px;
+
+    property <color> tone: item.state == ItemState.done ? Theme.ok
+        : item.state == ItemState.failed ? Theme.err
+        : item.state == ItemState.cancelled ? Theme.warn
+        : item.state == ItemState.running ? Theme.accent
+        : item.state == ItemState.queued ? Theme.fg-muted
+        : item.extractable ? Theme.ok : Theme.err;
+
+    property <string> label: item.state == ItemState.done ? "Extrait"
+        : item.state == ItemState.failed ? "Échec"
+        : item.state == ItemState.cancelled ? "Annulé"
+        : item.state == ItemState.running ? "\{Math.round(item.progress * 100)} %"
+        : item.state == ItemState.queued ? "En attente"
+        : item.status;
+
+    VerticalLayout {
+        alignment: center;
+        spacing: Theme.s1;
+        HorizontalLayout {
+            alignment: end;
+            spacing: Theme.s2;
+            VerticalLayout {
+                alignment: center;
+                Rectangle {
+                    width: 8px;
+                    height: 8px;
+                    border-radius: 4px;
+                    background: root.tone;
+                }
+            }
+            Text {
+                text: root.label;
+                color: root.tone;
+                font-size: 0.8rem;
+                font-weight: 600;
+                overflow: elide;
+            }
+        }
+        if item.state == ItemState.running: Rectangle {
+            height: 4px;
+            border-radius: 2px;
+            background: Theme.surface-alt;
+            Rectangle {
+                x: 0;
+                width: parent.width * item.progress;
+                height: parent.height;
+                border-radius: 2px;
+                background: @linear-gradient(90deg, Theme.accent 0%, Theme.accent-2 100%);
+                animate width { duration: 200ms; }
+            }
+        }
+    }
+}
+
+export component ItemRow inherits Rectangle {
+    in property <PkgItem> item;
+    callback toggled(bool);
+
+    height: 54px;
+    border-radius: Theme.radius-sm;
+    background: touch.has-hover && item.extractable ? Theme.hover : transparent;
+    animate background { duration: 150ms; }
+
+    touch := TouchArea {
+        enabled: item.extractable;
+        mouse-cursor: item.extractable ? MouseCursor.pointer : MouseCursor.default;
+        clicked => {
+            root.toggled(!item.selected);
+        }
+    }
+
+    HorizontalLayout {
+        padding-left: Theme.s3;
+        padding-right: Theme.s4;
+        spacing: Theme.s3;
+
+        VerticalLayout {
+            alignment: center;
+            CheckBox {
+                checked: item.selected;
+                enabled: item.extractable;
+                toggled => {
+                    root.toggled(self.checked);
+                }
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            KindBadge {
+                kind: item.kind;
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            spacing: 2px;
+            horizontal-stretch: 1;
+            Text {
+                text: item.name;
+                color: item.extractable ? Theme.fg : Theme.fg-muted;
+                font-size: 0.9rem;
+                font-weight: 600;
+                overflow: elide;
+            }
+            Text {
+                text: item.detail;
+                color: Theme.fg-faint;
+                font-size: 0.75rem;
+                overflow: elide;
+            }
+        }
+        Text {
+            width: 64px;
+            text: "v" + item.version;
+            color: Theme.fg-muted;
+            font-size: 0.8rem;
+            vertical-alignment: center;
+            horizontal-alignment: right;
+        }
+        Text {
+            width: 76px;
+            text: item.size;
+            color: Theme.fg-muted;
+            font-size: 0.8rem;
+            vertical-alignment: center;
+            horizontal-alignment: right;
+        }
+        StatusCell {
+            item: item;
+        }
+    }
+}
+
+export component GameCard inherits Rectangle {
+    in property <GameGroup> group;
+    callback toggle-item(int, bool);
+    callback toggle-group(bool);
+
+    background: Theme.surface;
+    border-radius: Theme.radius;
+    border-width: 1px;
+    border-color: Theme.border;
+
+    VerticalLayout {
+        padding: Theme.s4;
+        spacing: Theme.s3;
+
+        HorizontalLayout {
+            spacing: Theme.s4;
+
+            Rectangle {
+                width: 80px;
+                height: 80px;
+                border-radius: 14px;
+                clip: true;
+                background: @linear-gradient(135deg, Theme.accent 0%, Theme.accent-2 100%);
+                if group.has-icon: Image {
+                    width: parent.width;
+                    height: parent.height;
+                    source: group.icon;
+                    image-fit: cover;
+                }
+                if !group.has-icon: Icon {
+                    width: 36px;
+                    height: 36px;
+                    source: @image-url("icons/package.svg");
+                    tint: white;
+                }
+            }
+
+            VerticalLayout {
+                alignment: center;
+                spacing: Theme.s2;
+                horizontal-stretch: 1;
+                Text {
+                    text: group.title;
+                    color: Theme.fg;
+                    font-size: 1.15rem;
+                    font-weight: 700;
+                    overflow: elide;
+                }
+                HorizontalLayout {
+                    spacing: Theme.s2;
+                    alignment: start;
+                    Chip {
+                        text: group.title-id;
+                        tint: Theme.accent;
+                    }
+                    Chip {
+                        text: group.total-size;
+                    }
+                    Text {
+                        text: group.summary;
+                        color: Theme.fg-muted;
+                        font-size: 0.8rem;
+                        vertical-alignment: center;
+                    }
+                }
+                if group.missing-base: HorizontalLayout {
+                    spacing: Theme.s1 + 2px;
+                    alignment: start;
+                    Icon {
+                        width: 14px;
+                        height: 14px;
+                        source: @image-url("icons/alert.svg");
+                        tint: Theme.warn;
+                    }
+                    Text {
+                        text: "Jeu de base absent de ce dossier";
+                        color: Theme.warn;
+                        font-size: 0.75rem;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+
+            VerticalLayout {
+                alignment: center;
+                CheckBox {
+                    text: "\{group.selected}/\{group.selectable}";
+                    checked: group.selectable > 0 && group.selected == group.selectable;
+                    enabled: group.selectable > 0;
+                    toggled => {
+                        root.toggle-group(self.checked);
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            height: 1px;
+            background: Theme.border;
+        }
+
+        VerticalLayout {
+            spacing: 2px;
+            for it in group.items: ItemRow {
+                item: it;
+                toggled(checked) => {
+                    root.toggle-item(it.id, checked);
+                }
+            }
+        }
+    }
+}
+
+// Bouton icône discret (barre d'en-tête).
+export component IconButton inherits Rectangle {
+    in property <image> icon;
+    in property <string> tooltip;
+    callback clicked();
+    width: 36px;
+    height: 36px;
+    border-radius: Theme.radius-sm;
+    background: touch.pressed ? Theme.border : touch.has-hover ? Theme.hover : transparent;
+    animate background { duration: 150ms; }
+    accessible-role: button;
+    accessible-label: tooltip;
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            root.clicked();
+        }
+    }
+    Icon {
+        source: root.icon;
+        tint: Theme.fg-muted;
+    }
+}

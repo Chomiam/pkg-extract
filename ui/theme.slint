@@ -1,0 +1,49 @@
+import { Palette } from "std-widgets.slint";
+
+export enum ItemKind { game, update, dlc, other }
+export enum ItemState { idle, queued, running, done, failed, cancelled }
+
+// Toutes les couleurs / dimensions de l'app, dérivées du schéma clair/sombre.
+export global Theme {
+    out property <bool> dark: Palette.color-scheme == ColorScheme.dark;
+
+    out property <color> bg: dark ? #101217 : #f3f4f7;
+    out property <color> surface: dark ? #181b22 : #ffffff;
+    out property <color> surface-alt: dark ? #20242d : #f1f3f7;
+    out property <color> hover: dark ? #252a35 : #ebeff6;
+    out property <color> border: dark ? #2a2f3a : #e2e5eb;
+    out property <color> fg: dark ? #e9ebef : #1a1d23;
+    out property <color> fg-muted: dark ? #949cab : #636b78;
+    out property <color> fg-faint: dark ? #5f6675 : #9aa1ad;
+
+    out property <color> accent: #3b7bf6;
+    out property <color> accent-2: #7c4dff;
+    out property <color> accent-soft: dark ? #1b2a47 : #e4ecff;
+
+    out property <color> ok: #34b36b;
+    out property <color> warn: #e9a23b;
+    out property <color> err: #e5534b;
+
+    // Échelle d'espacement : multiples de 4 px.
+    out property <length> s1: 4px;
+    out property <length> s2: 8px;
+    out property <length> s3: 12px;
+    out property <length> s4: 16px;
+    out property <length> s6: 24px;
+    out property <length> radius: 12px;
+    out property <length> radius-sm: 8px;
+
+    public pure function kind-color(k: ItemKind) -> color {
+        if k == ItemKind.game { return #34b36b; }
+        if k == ItemKind.update { return #3b7bf6; }
+        if k == ItemKind.dlc { return #a35cf0; }
+        return #7a828f;
+    }
+
+    public pure function kind-label(k: ItemKind) -> string {
+        if k == ItemKind.game { return "JEU"; }
+        if k == ItemKind.update { return "MAJ"; }
+        if k == ItemKind.dlc { return "DLC"; }
+        return "AUTRE";
+    }
+}

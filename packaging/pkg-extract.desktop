@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=PKG Extract
+GenericName=Extracteur de PKG PS4
+Comment=Reconnaît et extrait les PKG PS4 (jeux, mises à jour, DLC)
+Exec=pkg-extract %F
+Icon=pkg-extract
+Terminal=false
+Categories=Utility;Archiving;
+Keywords=PS4;PKG;fpkg;dump;extract;
